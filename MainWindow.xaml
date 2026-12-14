@@ -1,0 +1,665 @@
+﻿<Window x:Class="PcHardwareMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PC Hardware Monitor" Width="1000" Height="900"
+        MinWidth="980" MinHeight="780" WindowStartupLocation="CenterScreen"
+        Background="#0C121C" Foreground="White">
+    <Window.Resources>
+        <Style x:Key="Tile" TargetType="Border">
+            <Setter Property="Background" Value="#172333"/>
+            <Setter Property="BorderBrush" Value="#2B4058"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+        </Style>
+        <Style x:Key="SensorLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9AA9BD"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style x:Key="SensorValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F5B45C"/>
+            <Setter Property="FontSize" Value="27"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,7,0,0"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B4C1D2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,14,0,10"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#20364D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="218"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#111A28" BorderBrush="#26364B" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14">
+                <StackPanel DockPanel.Dock="Top">
+                    <Border Background="#1B2A3D" CornerRadius="12" Padding="12" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="PHM" FontSize="26" FontWeight="Bold" Foreground="#69D7C2"/>
+                            <TextBlock Text="MODERN EDITION" FontSize="10" FontWeight="Bold" Foreground="#9AAEC5"/>
+                            <TextBlock Text="Version 3.20" FontSize="11" Foreground="#69D7C2" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="ÜBERSICHT" Foreground="#6F849D" FontSize="10" FontWeight="Bold" Margin="5,0,0,8"/>
+                    <Button Content="  Dashboard" Click="Dashboard_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10" Background="#244B61"/>
+                    <Button Content="  Statistiken" Click="Statistics_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Sensorbericht" Click="SensorReport_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <TextBlock Text="MONITORING" Foreground="#6F849D" FontSize="10" FontWeight="Bold" Margin="5,18,0,8"/>
+                    <Button Content="  Laufwerke" Click="Drive_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Peripherie-Akku" Click="PeripheralBattery_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+
+                    <Button Content="  Leistung" Click="Performance_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Warnungen" Click="Warnings_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <TextBlock Text="WERKZEUGE" Foreground="#6F849D" FontSize="10" FontWeight="Bold" Margin="5,18,0,8"/>
+                    <Button Content="  Overlay" Click="Overlay_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Kompaktansicht" Click="Compact_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Autostart" Click="Autostart_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                    <Button Content="  Einstellungen" Click="Settings_Click" HorizontalContentAlignment="Left" Margin="0,2" Padding="12,10"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Background="#1B2636" CornerRadius="9" Padding="10" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="SENSORSTATUS" Foreground="#7F94AC" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="SamplingStatusText" Text="Abfrageintervall: 0,5 s" Foreground="#C5D2E2" FontSize="11" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="ActualSamplingStatusText" Text="Tatsächlich: wird gemessen …" Foreground="#C5D2E2" FontSize="11" Margin="0,4,0,0"/>
+                        <TextBlock Text="HWiNFO erforderlich für Board-Sensoren" Foreground="#7F94AC" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="20,16,20,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="PC HARDWARE MONITOR" FontSize="22" FontWeight="Bold" Foreground="#F2F6FC"/>
+                    <TextBlock Text="Live-Systemtelemetrie · AMD Ryzen 7 7700X · Radeon RX 6800 XT"
+                               Foreground="#91A0B7" FontSize="11" Margin="1,4,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#1B2A3D" CornerRadius="9" Padding="12,8" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="#55C6A9" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="LiveIntervalText" Text="LIVE · 500 ms" Foreground="#BBD5D2" FontWeight="SemiBold" FontSize="11" MinWidth="82"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Grid Grid.Row="1">
+                        <ScrollViewer x:Name="DashboardPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitle}" Text="PROZESSOR · AMD RYZEN 7 7700X"/>
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="CPU TEMPERATUR"/>
+                            <TextBlock x:Name="CpuTemp" Style="{StaticResource SensorValue}" Text="--"/>
+                            <TextBlock Text="°C" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="CPU AUSLASTUNG"/>
+                            <TextBlock x:Name="CpuLoad" Style="{StaticResource SensorValue}" Foreground="#55C6A9" Text="--"/>
+                            <TextBlock Text="%" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="CPU TAKT"/>
+                            <TextBlock x:Name="CpuClock" Style="{StaticResource SensorValue}" Foreground="#78A9FF" Text="--"/>
+                            <TextBlock Text="MHz" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="CPU LEISTUNG"/>
+                            <TextBlock x:Name="CpuPower" Style="{StaticResource SensorValue}" Foreground="#F5A742" Text="--"/>
+                            <TextBlock Text="Watt" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="GRAFIKKARTE · AMD RADEON RX 6800 XT"/>
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU TEMPERATUR"/>
+                            <TextBlock x:Name="GpuTemp" Style="{StaticResource SensorValue}" Text="--"/>
+                            <TextBlock Text="°C" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU HOTSPOT"/>
+                            <TextBlock x:Name="GpuHotspot" Style="{StaticResource SensorValue}" Foreground="#FF765E" Text="--"/>
+                            <TextBlock Text="°C" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU AUSLASTUNG"/>
+                            <TextBlock x:Name="GpuLoad" Style="{StaticResource SensorValue}" Foreground="#55C6A9" Text="--"/>
+                            <TextBlock Text="%" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU TAKT"/>
+                            <TextBlock x:Name="GpuClock" Style="{StaticResource SensorValue}" Foreground="#78A9FF" Text="--"/>
+                            <TextBlock Text="MHz" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="VRAM TAKT"/>
+                            <TextBlock x:Name="VramClock" Style="{StaticResource SensorValue}" Foreground="#B59BFF" Text="--"/>
+                            <TextBlock Text="MHz" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="VRAM BELEGT"/>
+                            <TextBlock x:Name="VramUsed" Style="{StaticResource SensorValue}" Foreground="#B59BFF" Text="--"/>
+                            <TextBlock Text="MB / Sensorwert" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU LEISTUNG"/>
+                            <TextBlock x:Name="GpuPower" Style="{StaticResource SensorValue}" Foreground="#F5A742" Text="--"/>
+                            <TextBlock Text="Watt" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel><TextBlock Style="{StaticResource SensorLabel}" Text="GPU LÜFTER"/>
+                            <TextBlock x:Name="GpuFan" Style="{StaticResource SensorValue}" Foreground="#55C6A9" Text="--"/>
+                            <TextBlock Text="U/min" Foreground="#77869C" FontSize="10"/></StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="SYSTEMÜBERSICHT"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.05*"/>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="1.8*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Tile}" MinHeight="150">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="SYSTEMZEIT" Style="{StaticResource SensorLabel}"/>
+                            <TextBlock x:Name="ClockText" Text="--:--:--" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="#AAB8CC" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="DateText" Text="--.--.----" FontSize="14" FontWeight="Bold"
+                                       Foreground="#FF5A1F" Background="White" Padding="7,3"
+                                       HorizontalAlignment="Stretch" TextAlignment="Center" Margin="0,5,0,0"/>
+                            <TextBlock Text="UPTIME" Style="{StaticResource SensorLabel}" Margin="0,9,0,0"/>
+                            <TextBlock x:Name="UptimeText" Text="--:--:--" FontSize="25" FontWeight="Bold"
+                                       Foreground="#FF5A1F" Margin="0,2,0,0"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Tile}" MinHeight="150">
+                        <StackPanel>
+                            <TextBlock Text="ARBEITSSPEICHER" Style="{StaticResource SensorLabel}"/>
+                            <TextBlock x:Name="MemoryLoad" Text="-- %" Foreground="#FF5A1F" FontSize="24" FontWeight="Bold" Margin="0,8,0,5"/>
+                            <ProgressBar x:Name="MemoryBar" Height="12" Minimum="0" Maximum="100"
+                                         Foreground="#FF5A1F" Background="#333333"/>
+                            <TextBlock x:Name="MemorySpeed" Text="Geschwindigkeit: N/A" Foreground="White" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="MemoryUsed" Text="Belegt: N/A" Foreground="White" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="MemoryFree" Text="Frei: N/A" Foreground="White" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Tile}" MinHeight="150">
+                        <StackPanel>
+                            <TextBlock x:Name="BoardTitle" Text="MAINBOARD" FontSize="18" FontWeight="Bold" Foreground="White"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock x:Name="ChipsetText" Text="Chipsatz: N/A" Foreground="#AAB8CC" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="BiosText" Text="BIOS: N/A" Foreground="#AAB8CC" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="BoardTemp" Text="Mainboard-Temperatur: N/A" Foreground="#AAB8CC" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="ProcessCount" Text="Prozesse: --" Foreground="#AAB8CC" Margin="0,4,0,0"/>
+
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="MAINBOARD-LÜFTER UND PUMPE"/>
+                <Border Style="{StaticResource Tile}" Padding="8">
+                    <UniformGrid x:Name="FanPanel" Columns="2">
+                        <TextBlock Text="Warte auf Mainboard-Lüftersensoren …" Foreground="#AAB8CC"/>
+                    </UniformGrid>
+                </Border>
+                <TextBlock x:Name="FanStatus" Foreground="#77869C" FontSize="10"
+                           Margin="4,2,0,8" TextWrapping="Wrap"/>
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="STATUS"/>
+                <Border Background="#1B2636" CornerRadius="10" Padding="12" Margin="0,0,10,14">
+                    <TextBlock x:Name="StatusText" Foreground="#AAB8CC" TextWrapping="Wrap"
+                               Text="Oberfläche geladen. Sensorinitialisierung steht aus."/>
+                </Border>
+                <TextBlock Foreground="#77869C" FontSize="10" Margin="0,0,0,12"
+                           Text="Hinweis: Sensorwerte und Mainboard-Lüfter hängen von der Hardware- und Sensorunterstützung ab. Nicht verfügbare Werte werden als N/A angezeigt."/>
+            </StackPanel>
+        </ScrollViewer>
+                        <ScrollViewer x:Name="StatisticsPage" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="STATISTIKEN" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                <TextBlock x:Name="StatisticsSubtitle" Text="Live-Verläufe · Zeitraum: letzte 1 Minute"
+                           Foreground="#91A0B7" FontSize="12" Margin="0,0,0,10"/>
+                <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                    <ComboBox x:Name="StatisticsPeriodCombo" Width="190" SelectedIndex="0"
+                              SelectionChanged="StatisticsPeriod_SelectionChanged" Padding="7"
+                              VerticalContentAlignment="Center">
+                        <ComboBoxItem Content="Letzte 1 Minute" Tag="1"/>
+                        <ComboBoxItem Content="Letzte 5 Minuten" Tag="5"/>
+                        <ComboBoxItem Content="Letzte 15 Minuten" Tag="15"/>
+                        <ComboBoxItem Content="Letzte 30 Minuten" Tag="30"/>
+                        <ComboBoxItem Content="Letzte 60 Minuten" Tag="60"/>
+                    </ComboBox>
+                    <Button Content="Messwerte als CSV exportieren" Click="ExportHistoryCsv_Click"
+                            Padding="14,8" Margin="10,0,0,0"/>
+                </DockPanel>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="MIN / MAX / DURCHSCHNITT" Foreground="#69D7C2"
+                                   FontWeight="Bold" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="StatisticsSummary" Text="Sammle Messwerte …"
+                                   Foreground="#D1DCE9" TextWrapping="Wrap" FontSize="12" LineHeight="19"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU-TEMPERATUR" Foreground="#F5B45C" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="CpuTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · AMD Ryzen 7 7700X" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-TEMPERATUR" Foreground="#FF765E" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · AMD Radeon RX 6800 XT" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU-AUSLASTUNG" Foreground="#55C6A9" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="CpuLoadChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="%" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-AUSLASTUNG" Foreground="#78A9FF" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuLoadChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="%" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU-TAKTFREQUENZ" Foreground="#E2B86B" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="CpuClockChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="MHz · AMD Ryzen 7 7700X" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU-LEISTUNG" Foreground="#F08B65" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="CpuPowerChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="W · CPU-Package-Sensor" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-TAKTFREQUENZ" Foreground="#78A9FF" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuClockChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="MHz · AMD Radeon RX 6800 XT" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-LEISTUNG" Foreground="#FF765E" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuPowerChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="W · GPU-Sensor" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-HOTSPOT" Foreground="#FF5D73" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuHotspotChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · AMD Radeon RX 6800 XT" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="RAM-AUSLASTUNG" Foreground="#B68CFF" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="RamLoadChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="% · Gesamter Arbeitsspeicher" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="GPU-LÜFTERDREHZAHL" Foreground="#45C6D9" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="GpuFanChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="RPM · AMD Radeon RX 6800 XT" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU-LÜFTERDREHZAHL" Foreground="#56C99B" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="CpuFanChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="RPM · HWiNFO-Mainboardsensor" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="WASSERPUMPENDREHZAHL" Foreground="#E2B86B" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="PumpFanChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="RPM · HWiNFO-PUMPFAN-Sensor" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="MAINBOARD-TEMPERATUR · SYSTEM" Foreground="#78A9FF" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="SystemTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · HWiNFO" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="MAINBOARD-TEMPERATUR · MOS" Foreground="#F08B65" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="MosTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · HWiNFO" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="MAINBOARD-TEMPERATUR · CHIPSATZ" Foreground="#B68CFF" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="ChipsetTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · HWiNFO" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" BorderBrush="#2A3A50" BorderThickness="1"
+                        CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="MAINBOARD-TEMPERATUR · VR" Foreground="#55C6A9" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Canvas x:Name="VrTempChart" Height="190" Background="#141D2A" ClipToBounds="True"/>
+                        <TextBlock Text="°C · HWiNFO" Foreground="#91A0B7" FontSize="10" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1B2636" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                    <TextBlock x:Name="StatisticsStatus" Text="Die Diagramme füllen sich ab Programmstart mit Messwerten."
+                               Foreground="#AAB8CC" TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+                <ScrollViewer x:Name="DrivePage" Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="LAUFWERKE" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                        <TextBlock Text="Speicherbelegung der erkannten lokalen Laufwerke"
+                                   Foreground="#91A0B7" FontSize="12" Margin="0,0,0,14"/>
+                        <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                                CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="ERKANNTE LAUFWERKE" Foreground="#69D7C2"
+                                           FontWeight="Bold" FontSize="12" Margin="0,0,0,10"/>
+                                <ItemsControl x:Name="DriveItems">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#1D2B3D" CornerRadius="9" Padding="13" Margin="0,0,0,9">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold"
+                                                                   Foreground="White"/>
+                                                        <TextBlock Text="{Binding Status}" DockPanel.Dock="Right"
+                                                                   Foreground="#69D7C2" FontSize="11" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Details}" Foreground="#AAB8CC"
+                                                               FontSize="11" Margin="0,6,0,8"/>
+                                                    <ProgressBar Value="{Binding UsedPercent}" Maximum="100"
+                                                                 Height="10" Background="#354253" Foreground="#20B58B"/>
+                                                    <TextBlock Text="{Binding Capacity}" Foreground="#D1DCE9"
+                                                               FontSize="11" Margin="0,6,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="DriveStatus" Text="Laufwerksdaten werden geladen …"
+                                           Foreground="#91A0B7" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                                CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Text="SSD-/FESTPLATTENZUSTAND (SMART)" Foreground="#69D7C2"
+                                               FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                    <Button Content="SMART aktualisieren" Click="RefreshSmart_Click"
+                                            DockPanel.Dock="Right" Padding="10,6"/>
+                                </DockPanel>
+                                <ItemsControl x:Name="SmartItems">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#1D2B3D" CornerRadius="9" Padding="13" Margin="0,0,0,9">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold"
+                                                                   Foreground="White"/>
+                                                        <TextBlock Text="{Binding Health}" DockPanel.Dock="Right"
+                                                                   FontSize="11" FontWeight="Bold" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#69D7C2"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Health}" Value="Warning">
+                                                                            <Setter Property="Foreground" Value="#F5B45C"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Health}" Value="Unhealthy">
+                                                                            <Setter Property="Foreground" Value="#FF765E"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Health}" Value="N/A">
+                                                                            <Setter Property="Foreground" Value="#91A0B7"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Details}" Foreground="#AAB8CC"
+                                                               FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="SmartStatus" Text="SMART-Daten noch nicht abgefragt."
+                                           Foreground="#91A0B7" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#172333" CornerRadius="10" Padding="13">
+                            <TextBlock Text="Hinweis: Windows stellt SMART-/Zuverlässigkeitsdaten nicht für jedes Laufwerk, jeden RAID-Controller oder jeden Treiber bereit. Nicht verfügbare Werte werden als N/A angezeigt. Die angezeigte Windows-Speicherbelegung ist davon unabhängig."
+                                       Foreground="#AAB8CC" FontSize="11" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="WarningsPage" Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="TEMPERATURWARNUNGEN" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                        <TextBlock Text="Grenzwerte einstellen und kritische Temperaturen überwachen"
+                                   Foreground="#91A0B7" FontSize="12" Margin="0,0,0,14"/>
+                        <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                                CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="GRENZWERTE" Foreground="#69D7C2" FontWeight="Bold" FontSize="12" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="CPU-Temperatur (°C)" Foreground="#D1DCE9" VerticalAlignment="Center" Margin="0,7"/>
+                                    <TextBox x:Name="CpuAlarmInput" Grid.Column="1" Text="90" Margin="8,4" Padding="8,5"/>
+                                    <TextBlock Text="GPU-Temperatur (°C)" Grid.Row="1" Foreground="#D1DCE9" VerticalAlignment="Center" Margin="0,7"/>
+                                    <TextBox x:Name="GpuAlarmInput" Grid.Row="1" Grid.Column="1" Text="85" Margin="8,4" Padding="8,5"/>
+                                    <TextBlock Text="GPU-Hotspot (°C)" Grid.Row="2" Foreground="#D1DCE9" VerticalAlignment="Center" Margin="0,7"/>
+                                    <TextBox x:Name="HotspotAlarmInput" Grid.Row="2" Grid.Column="1" Text="100" Margin="8,4" Padding="8,5"/>
+                                    <TextBlock Text="SSD-Temperatur (°C)" Grid.Row="3" Foreground="#D1DCE9" VerticalAlignment="Center" Margin="0,7"/>
+                                    <TextBox x:Name="SsdAlarmInput" Grid.Row="3" Grid.Column="1" Text="70" Margin="8,4" Padding="8,5"/>
+                                </Grid>
+                                <CheckBox x:Name="SoundAlarmCheck" Content="Akustische Warnung aktivieren"
+                                          IsChecked="True" Foreground="#D1DCE9" Margin="0,12,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button Content="Grenzwerte speichern" Click="SaveAlarmSettings_Click"
+                                            HorizontalAlignment="Left" Padding="14,8"/>
+                                    <Button Content="Testalarm auslösen" Click="TestAlarm_Click"
+                                            HorizontalAlignment="Left" Padding="14,8" Background="#6A3A36"/>
+                                </StackPanel>
+                                <TextBlock x:Name="AlarmSettingsStatus" Text="Standardwerte aktiv."
+                                           Foreground="#91A0B7" FontSize="11" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                                CornerRadius="12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="AKTUELLER WARNSTATUS" Foreground="#69D7C2" FontWeight="Bold" FontSize="12" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="AlarmCurrentStatus" Text="Keine Grenzwertüberschreitung erkannt."
+                                           Foreground="#AAB8CC" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="Hinweis: Warnungen basieren auf den verfügbaren Sensorwerten und den von dir gesetzten Grenzwerten. N/A-Werte werden ignoriert. Bei einer Überschreitung wird erst nach Rückkehr unter den Grenzwert erneut alarmiert."
+                                           Foreground="#91A0B7" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+        <ScrollViewer x:Name="PerformancePage" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="LEISTUNGSÜBERSICHT" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                <TextBlock Text="Live-Auslastung, Taktfrequenzen und Leistungsaufnahme von CPU und GPU"
+                           Foreground="#91A0B7" FontSize="12" Margin="0,0,0,14"/>
+                <TextBlock Text="PROZESSOR · AMD RYZEN 7 7700X" Foreground="#78A9FF"
+                           FontWeight="Bold" FontSize="12" Margin="0,0,0,8"/>
+                <UniformGrid Columns="3" Margin="0,0,0,16">
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="0,0,8,0">
+                        <StackPanel><TextBlock Text="AUSLASTUNG" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfCpuLoad" Text="N/A" Foreground="#55C6A9" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="4,0">
+                        <StackPanel><TextBlock Text="TAKTFREQUENZ" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfCpuClock" Text="N/A" Foreground="#78A9FF" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="8,0,0,0">
+                        <StackPanel><TextBlock Text="CPU-LEISTUNG" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfCpuPower" Text="N/A" Foreground="#F5A742" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                </UniformGrid>
+                <TextBlock Text="GRAFIKKARTE · AMD RADEON RX 6800 XT" Foreground="#78A9FF"
+                           FontWeight="Bold" FontSize="12" Margin="0,0,0,8"/>
+                <UniformGrid Columns="3" Margin="0,0,0,16">
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="0,0,8,0">
+                        <StackPanel><TextBlock Text="AUSLASTUNG" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfGpuLoad" Text="N/A" Foreground="#55C6A9" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="4,0">
+                        <StackPanel><TextBlock Text="TAKTFREQUENZ" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfGpuClock" Text="N/A" Foreground="#78A9FF" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                    <Border Background="#172333" CornerRadius="10" Padding="16" Margin="8,0,0,0">
+                        <StackPanel><TextBlock Text="GPU-LEISTUNG" Foreground="#91A0B7" FontSize="11"/>
+                            <TextBlock x:Name="PerfGpuPower" Text="N/A" Foreground="#F5A742" FontSize="29" FontWeight="Bold" Margin="0,7,0,0"/></StackPanel>
+                    </Border>
+                </UniformGrid>
+                <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1" CornerRadius="10" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="HINWEISE ZUR LEISTUNGSMESSUNG" Foreground="#69D7C2" FontWeight="Bold" FontSize="12"/>
+                        <TextBlock Text="Die Werte stammen aus den tatsächlich verfügbaren Sensoren von LibreHardwareMonitor. Nicht unterstützte Messwerte werden als N/A angezeigt. CPU- und GPU-Leistung sind die jeweiligen Chip-/Board-Sensorwerte, keine Messung des gesamten Stromverbrauchs des PCs."
+                                   Foreground="#AAB8CC" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="PeripheralBatteryPage" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="PERIPHERIE-AKKU" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                <TextBlock Text="Akkustand von Tastatur und Maus" Foreground="#91A0B7" FontSize="12" Margin="0,0,0,16"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" MinWidth="0" Background="#172333" BorderBrush="#2B4058" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="TASTATUR" Foreground="#69D7C2" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock Text="SEENDA KMG500" Foreground="#F2F6FC" FontSize="19" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                            <TextBlock x:Name="SeendaBatteryValue" Text="Akkustand: Suche ..." Foreground="#F5B45C" FontSize="19" FontWeight="Bold" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" MinWidth="0" Background="#172333" BorderBrush="#2B4058" BorderThickness="1" CornerRadius="12" Padding="18" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="MAUS" Foreground="#69D7C2" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock Text="KLIM BLAZE" Foreground="#F2F6FC" FontSize="19" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                            <TextBlock x:Name="KlimBatteryValue" Text="Akkustand: Suche ..." Foreground="#F5B45C" FontSize="19" FontWeight="Bold" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="EINSTELLUNGEN" FontSize="23" FontWeight="Bold" Margin="0,8,0,4"/>
+                <TextBlock Text="Abfrageintervall und Datenexport konfigurieren"
+                           Foreground="#91A0B7" FontSize="12" Margin="0,0,0,14"/>
+                <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                        CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="SENSORABFRAGE" Foreground="#69D7C2" FontWeight="Bold" FontSize="12"/>
+                        <TextBlock Text="Wie oft sollen CPU- und GPU-Sensoren aktualisiert werden?"
+                                   Foreground="#D1DCE9" FontSize="12" Margin="0,8,0,8"/>
+                        <ComboBox x:Name="SamplingIntervalCombo" Width="220" HorizontalAlignment="Left"
+                                  SelectedIndex="1" Padding="7">
+                            <ComboBoxItem Content="250 ms (4× pro Sekunde)" Tag="250"/>
+                            <ComboBoxItem Content="500 ms (2× pro Sekunde)" Tag="500"/>
+                            <ComboBoxItem Content="1000 ms (1× pro Sekunde)" Tag="1000"/>
+                        </ComboBox>
+                        <Button Content="Einstellungen speichern" Click="SaveGeneralSettings_Click"
+                                HorizontalAlignment="Left" Padding="14,8" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="GeneralSettingsStatus" Text="Aktuelles Intervall: 500 ms"
+                                   Foreground="#91A0B7" FontSize="11" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#172333" BorderBrush="#2B4058" BorderThickness="1"
+                        CornerRadius="12" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="DATENEXPORT" Foreground="#69D7C2" FontWeight="Bold" FontSize="12"/>
+                        <TextBlock Text="Auf der Seite „Statistiken“ kannst du die bis zu 240 zuletzt erfassten Messpunkte als CSV-Datei exportieren. Die Datei enthält Zeitstempel, CPU-/GPU-Temperatur und CPU-/GPU-Auslastung und kann beispielsweise mit Excel geöffnet werden."
+                                   Foreground="#D1DCE9" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
