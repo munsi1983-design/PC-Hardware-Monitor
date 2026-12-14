@@ -1,5 +1,14 @@
-PC Hardware Monitor v3.20
+# PC Hardware Monitor
 
-SEENDA: Prozentberechnung an den vom Hersteller-Webinterface angezeigten Wert angepasst. Die interpolierten Spannungswerte werden kaufmaennisch gerundet (3740 mV = 33 %). Ladeerkennung unveraendert; sie wird nicht als bestaetigt dargestellt.
+Windows-Hardware-Monitor für CPU, GPU, RAM, Laufwerke und Peripherie.
 
-Build: build.bat starten.
+## Build
+
+Voraussetzung: .NET 8 SDK unter Windows.
+
+`build.bat` starten. Die veröffentlichte Anwendung liegt anschließend unter:
+`bin/Release/net8.0-windows/win-x64/publish/`
+
+## Repository
+
+GitHub: https://github.com/munsi1983-design/PC-Hardware-Monitor
