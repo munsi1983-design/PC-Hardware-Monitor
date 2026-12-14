@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0PC_Hardware_Monitor"
+cd /d "%~dp0"
 dotnet publish "PC_Hardware_Monitor.csproj" -c Release -r win-x64 --self-contained true
 if errorlevel 1 (
   echo.
